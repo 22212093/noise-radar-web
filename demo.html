@@ -401,7 +401,7 @@
       .log-table th { font-size: 11.5px; padding: 10px 8px; }
       .log-table td { font-size: 13.5px; padding: 11px 8px; }
     }
-   .demo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} .demo-controls button,.demo-controls select,.demo-controls input,.demo-controls a{font:inherit;padding:8px 13px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-solid);color:var(--text);cursor:pointer;text-decoration:none}.demo-controls button:hover,.demo-controls a:hover{border-color:var(--accent)}.demo-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.demo-controls small{color:var(--muted)}.recording .demo-controls{display:none}.log-table td:first-child{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.room-grid{pointer-events:auto}.room-cell{cursor:pointer}.room-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}.recording .room-cell{cursor:default}.recording .room-panel{cursor:default}.live-badge[role="status"]{position:relative;flex-shrink:0;white-space:normal!important;font-size:12px;letter-spacing:.2px} </style>
+   .demo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} .demo-controls button,.demo-controls select,.demo-controls input,.demo-controls a{font:inherit;padding:8px 13px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-solid);color:var(--text);cursor:pointer;text-decoration:none}.demo-controls button:hover,.demo-controls a:hover{border-color:var(--accent)}.demo-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.demo-controls small{color:var(--muted)}.recording .demo-controls{display:none}.log-table td:first-child{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.room-grid{pointer-events:auto}.room-cell{cursor:pointer}.room-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}.recording .room-cell{cursor:default}.recording .room-panel{cursor:default}.live-badge[role="status"]{position:relative;flex-shrink:0;white-space:normal!important;font-size:12px;letter-spacing:.2px} .coordinate-readout{margin-top:6px;color:var(--muted);font:12px var(--mono);letter-spacing:0}.zone-coordinate{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font:clamp(9px,1.2vw,15px) var(--mono);white-space:nowrap;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}.zone-coordinate::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 0 12px var(--red);margin:0 auto 5px}.log-table td:nth-child(2){font-size:12px;font-variant-numeric:tabular-nums} </style>
 </head>
 
 <body class="recording">
@@ -411,7 +411,7 @@
         <div class="brand-mark"><span class="ring"></span></div>
         <div class="brand-text">
           <h1>AI 층간소음 진원지 레이더</h1>
-          <p class="subtitle">NOISE-RADAR / WEB MONITORING SYSTEM</p>
+          <p class="subtitle">NOISE-RADAR / WEB MONITORING SYSTEM · 253 × 253 cm</p>
         </div>
       </div>
       <div class="header-right">
@@ -465,7 +465,7 @@
           <div class="result-grid">
             <div class="metric">
               <div class="m-label">📍 진원지 ZONE</div>
-              <div class="m-value" id="resZone">대기중</div>
+              <div class="m-value" id="resZone">대기중</div><div id="resCoords" class="coordinate-readout">X — · Y —</div>
             </div>
             <div class="metric">
               <div class="m-label">🔊 소음원 SOURCE</div>
@@ -508,8 +508,8 @@ c@gmail.com
               <thead>
                 <tr>
                   <th width="45%">시간 (KST)</th>
-                  <th width="18%">위치</th>
-                  <th width="37%">소음 종류</th>
+                  <th width="26%">위치 / 좌표</th>
+                  <th width="29%">소음 종류</th>
                 </tr>
               </thead>
               <tbody id="logBody"></tbody>
@@ -531,13 +531,15 @@ c@gmail.com
 const $=id=>document.getElementById(id);
 const labels={Violin:"바이올린",Hammer:"망치",Conversation:"대화"};
 const sequence=[[1,"Hammer"],[2,"Conversation"],[3,"Hammer"],[4,"Violin"],[5,"Violin"],[6,"Conversation"],[7,"Hammer"],[8,"Conversation"],[9,"Violin"]];
+const roomSize=253;
+function demoCoords(zone){if(zone===5)return [160.7,138.5];const col=(zone-1)%3,row=Math.floor((zone-1)/3);return [Number(((col+.5)*roomSize/3).toFixed(1)),Number(((row+.5)*roomSize/3).toFixed(1))]}
 const exampleOffsets=[-2.16,1.37,-4.52,2.08,-0.73,-3.24,3.11,-1.45,0.62];
 function demoConfidence(zone){return Math.round(Math.max(0,Math.min(100,confidence+exampleOffsets[zone-1]))*100)/100}
 let timer=null,hold=null,step=0,base=Date.parse("2026-11-30T14:00:00+09:00"),eventIndex=0,confidence=95;
 const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 function apply(){const s=$("demoDate").value,c=Number($("demoConf").value),t=Date.parse(s+"+09:00");if(!s||!Number.isFinite(t)||$("demoConf").value===""||!Number.isFinite(c)||c<0||c>100){$("demoConf").reportValidity();return false}base=t;confidence=c;reset();return true}
-function standby(){clearTimeout(hold);hold=null;for(let i=1;i<=9;i++)$("rz"+i).classList.remove("active");$("resultBox").classList.add("standby");$("statusTag").textContent="STANDBY";$("resZone").textContent="대기중";$("resSound").textContent="대기중";$("resAcc").textContent="—";$("resClass").textContent="STANDBY";$("debugBox").lastElementChild.textContent="대기 중";}
-function detect(zone,sound){if(!Number.isInteger(zone)||zone<1||zone>9||!Object.hasOwn(labels,sound))return;const eventConfidence=demoConfidence(zone);clearTimeout(hold);for(let i=1;i<=9;i++)$("rz"+i).classList.toggle("active",i===zone);$("resultBox").classList.remove("standby");$("statusTag").textContent="● DETECTED";$("resZone").textContent="P"+zone;$("resSound").textContent=labels[sound];$("resAcc").textContent=eventConfidence.toFixed(2)+"%";$("resClass").textContent=sound.toUpperCase();const now=fmt.format(new Date(base+eventIndex++*4500));const tr=document.createElement("tr");for(const val of [now,"P"+zone,labels[sound]+" ("+eventConfidence.toFixed(2)+"%)"]){const td=document.createElement("td");td.textContent=val;tr.append(td)}$("logBody").prepend(tr);while($("logBody").children.length>10)$("logBody").lastElementChild.remove();$("debugBox").lastElementChild.textContent=JSON.stringify({source:"demo",zone,sound:labels[sound],class_id:sound,time:now,example_confidence:eventConfidence});hold=setTimeout(standby,3600)}
+function standby(){document.querySelectorAll(".zone-coordinate").forEach(el=>el.remove());$("resCoords").textContent="X — · Y —";clearTimeout(hold);hold=null;for(let i=1;i<=9;i++)$("rz"+i).classList.remove("active");$("resultBox").classList.add("standby");$("statusTag").textContent="STANDBY";$("resZone").textContent="대기중";$("resSound").textContent="대기중";$("resAcc").textContent="—";$("resClass").textContent="STANDBY";$("debugBox").lastElementChild.textContent="대기 중";}
+function detect(zone,sound){if(!Number.isInteger(zone)||zone<1||zone>9||!Object.hasOwn(labels,sound))return;const eventConfidence=demoConfidence(zone),[x,y]=demoCoords(zone),coordinateText="("+x.toFixed(1)+", "+y.toFixed(1)+")";document.querySelectorAll(".zone-coordinate").forEach(el=>el.remove());clearTimeout(hold);for(let i=1;i<=9;i++)$("rz"+i).classList.toggle("active",i===zone);$("resultBox").classList.remove("standby");$("statusTag").textContent="● DETECTED";$("resZone").textContent="P"+zone;$("resCoords").textContent="X "+x.toFixed(1)+" · Y "+y.toFixed(1)+" cm";const coordinate=document.createElement("span");coordinate.className="zone-coordinate";coordinate.textContent=coordinateText;$("rz"+zone).append(coordinate);$("resSound").textContent=labels[sound];$("resAcc").textContent=eventConfidence.toFixed(2)+"%";$("resClass").textContent=sound.toUpperCase();const now=fmt.format(new Date(base+eventIndex++*4500));const tr=document.createElement("tr");for(const val of [now,"P"+zone+" "+coordinateText,labels[sound]+" ("+eventConfidence.toFixed(2)+"%)"]){const td=document.createElement("td");td.textContent=val;tr.append(td)}$("logBody").prepend(tr);while($("logBody").children.length>10)$("logBody").lastElementChild.remove();$("debugBox").lastElementChild.textContent=JSON.stringify({source:"demo",zone,sound:labels[sound],class_id:sound,time:now,example_confidence:eventConfidence,x_cm:x,y_cm:y});hold=setTimeout(standby,3600)}
 function stop(){if(timer!==null)clearInterval(timer);timer=null;$("autoBtn").setAttribute("aria-pressed","false");$("autoBtn").textContent="자동 재생 Space";standby()}
 function auto(){if(timer!==null){stop();return}reset();const next=()=>{if(step>=sequence.length){stop();return}const [z,s]=sequence[step++];$("soundSel").value=s;detect(z,s)};timer=setInterval(next,4500);$("autoBtn").setAttribute("aria-pressed","true");$("autoBtn").textContent="일시 정지 Space";next()}
 function reset(){stop();step=0;eventIndex=0;$("logBody").replaceChildren()}
