@@ -485,7 +485,7 @@
         <div class="card email-box">
           <div class="panel-header">
             <div class="title"><span class="ico">✉</span>알림 수신 이메일</div>
-            <div class="meta">MULTI-RECIPIENT</div>
+            <div class="meta">LOCAL SETTINGS</div>
           </div>
           <textarea id="emailInput" placeholder="a@gmail.com
 b@gmail.com
@@ -494,7 +494,7 @@ c@gmail.com
 또는 a@gmail.com, b@gmail.com"></textarea>
           <div class="email-actions">
             <button onclick="saveEmails()">저장</button>
-            <div id="emailStatus" class="email-status">이메일 전송 비활성화</div>
+            <div id="emailStatus" class="email-status" role="status">수신자 미설정</div>
           </div>
         </div>
 
@@ -530,7 +530,7 @@ c@gmail.com
 "use strict";
 const $=id=>document.getElementById(id);
 const labels={Violin:"바이올린",Hammer:"망치",Conversation:"대화"};
-const sequence=Array.from({length:9},(_,i)=>[i+1,"Violin"]);
+const sequence=[[1,"Hammer"],[2,"Conversation"],[3,"Hammer"],[4,"Violin"],[5,"Violin"],[6,"Conversation"],[7,"Hammer"],[8,"Conversation"],[9,"Violin"]];
 let timer=null,hold=null,step=0,base=Date.parse("2026-11-30T14:00:00+09:00"),eventIndex=0,confidence=95;
 const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 function apply(){const s=$("demoDate").value,c=Number($("demoConf").value),t=Date.parse(s+"+09:00");if(!s||!Number.isFinite(t)||$("demoConf").value===""||!Number.isFinite(c)||c<0||c>100){$("demoConf").reportValidity();return false}base=t;confidence=c;reset();return true}
@@ -541,9 +541,10 @@ function auto(){if(timer!==null){stop();return}reset();const next=()=>{if(step>=
 function reset(){stop();step=0;eventIndex=0;$("logBody").replaceChildren()}
 function hide(){document.body.classList.toggle("recording")}
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}}
-function saveEmails(){$("emailStatus").textContent="이메일 전송 비활성화"}
+function saveEmails(){const input=$("emailInput");const emails=[...new Set(input.value.split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean))];if(emails.some(e=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))){$("emailStatus").textContent="이메일 주소를 확인하세요.";return}try{localStorage.setItem("noise-radar-demo-recipients",JSON.stringify(emails));$("emailStatus").textContent=emails.length?"브라우저 설정 저장됨 ("+emails.length+"명)":"수신자 미설정";input.value=emails.join("\n")}catch(e){$("emailStatus").textContent="브라우저 설정 저장 실패"}}
 for(let i=1;i<=9;i++){const el=$("rz"+i);el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","P"+i+" 시연");el.onclick=()=>{stop();detect(i,$("soundSel").value)};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}}}
 $("applyBtn").onclick=apply;$("autoBtn").onclick=auto;$("stopBtn").onclick=stop;$("resetBtn").onclick=reset;$("hideBtn").onclick=hide;$("fullBtn").onclick=full;
 document.addEventListener("keydown",e=>{if(e.repeat||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key.toLowerCase();if(/^[1-9]$/.test(k)){stop();detect(Number(k),$("soundSel").value)}else if(k==="a"||e.code==="Space"){e.preventDefault();auto()}else if(k==="h")hide();else if(k==="f")full();else if(k==="escape")stop()});
+try{const saved=JSON.parse(localStorage.getItem("noise-radar-demo-recipients")||"[]");if(Array.isArray(saved)&&saved.every(e=>typeof e==="string")){$("emailInput").value=saved.join("\n");$("emailStatus").textContent=saved.length?"브라우저 설정 ("+saved.length+"명)":"수신자 미설정"}}catch(e){$("emailStatus").textContent="수신자 미설정"}
 standby();
 </script></body></html>
