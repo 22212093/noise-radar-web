@@ -405,7 +405,7 @@
       .log-table th { font-size: 11.5px; padding: 10px 8px; }
       .log-table td { font-size: 13.5px; padding: 11px 8px; }
     }
-   .replay-controls .email-actions{flex-wrap:wrap}.replay-controls button:disabled{opacity:.4;cursor:default}.recording .replay-controls{display:none}.recording .right-panel{grid-template-rows:auto 1fr}.replay-controls #replayInfo{font-size:14px;color:var(--muted);overflow-wrap:anywhere}.log-table tr[aria-current=true]{background:rgba(56,230,168,.12)} </style>
+   .replay-controls .email-actions{flex-wrap:wrap} .header-right{flex-wrap:wrap;justify-content:flex-end}.log-table td:first-child{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}#resZone{overflow-wrap:anywhere}#resAcc{font-size:clamp(16px,2vw,28px)}.replay-controls button:disabled{opacity:.4;cursor:default}.recording .replay-controls{display:none}.recording .right-panel{grid-template-rows:auto 1fr}.replay-controls #replayInfo{font-size:14px;color:var(--muted);overflow-wrap:anywhere}.log-table tr[aria-current=true]{background:rgba(56,230,168,.12)} </style>
 </head>
 
 <body>
@@ -421,7 +421,7 @@
       <div class="header-right">
         <div class="stat-chip"><span class="label">Grid</span><span class="value" id="gridValue">9-Zone</span></div>
         <div class="stat-chip"><span class="label">Sensors</span><span class="value">4 Node</span></div>
-        <div class="live-badge" id="replayBadge">발표 영상 기록</div>
+        <div class="stat-chip"><span class="label">현재 시각 KST</span><span class="value" id="clock" style="font-size:13px;white-space:nowrap">—</span></div><div class="live-badge" id="replayBadge">발표 영상 기록</div>
       </div>
     </header>
 
@@ -451,7 +451,7 @@
           </div>
         </div>
 
-        <div class="room-footer">
+        <div id="sensorReadings" class="room-footer" style="display:none;flex-wrap:wrap;gap:8px"></div><div class="room-footer">
           <div class="legend">
             <span><span class="lg-dot node"></span>SENSOR NODE</span>
             <span><span class="lg-dot alert"></span>DETECTED ZONE</span>
@@ -501,9 +501,9 @@
             <table class="log-table">
               <thead>
                 <tr>
-                  <th width="34%">기록 시각 / 출처</th>
+                  <th width="45%" id="timeColumn">재생 시각</th>
                   <th width="18%">위치</th>
-                  <th width="48%">소음 종류</th>
+                  <th width="37%">소음 종류</th>
                 </tr>
               </thead>
               <tbody id="logBody"></tbody>
@@ -526,15 +526,15 @@ const $=id=>document.getElementById(id);
 let records=[],cursor=0,timer=null,loading=false;
 const legacy=new URLSearchParams(location.search).get("grid")==="6";
 const zoneCount=legacy?6:9;
-const sourceEvents=[{key:"video-p4",zone:4,ts:null,sound:"바이올린",confidence:null,label:"VIOLIN",source:"발표 영상 설명 03:02~03:30"},{key:"video-p5",zone:5,ts:null,sound:"바이올린",confidence:null,label:"VIOLIN",source:"발표 영상 설명 03:02~03:30"}];
-if(legacy){document.querySelector(".room-grid").style.gridTemplateRows="repeat(2,1fr)";for(let i=7;i<=9;i++)$("rz"+i).remove();$("rz4").classList.add("has-node");$("rz6").classList.add("has-node");$("gridValue").textContent="6-Zone";$("gridMeta").textContent="P1 P2 P3 / P4 P5 P6";$("replayBadge").textContent="DB 기록 재생";document.querySelector(".subtitle").textContent="NOISE-RADAR / 150cm × 100cm / NOISE MONITORING";$("gridSwitch").href="?grid=9";$("gridSwitch").textContent="발표 영상 9구역 기록";}
+const sourceEvents=[{key:"video-p4",zone:4,ts:null,sound:"바이올린",confidence:null,label:"VIOLIN",source:"발표 영상 설명 03:02~03:30"},{key:"video-p5",zone:5,ts:null,sound:"바이올린",confidence:null,label:"VIOLIN",source:"발표 영상 03:18",coords:[160.7,138.5],db:[37.4,39.7,37.8,39.0]}];
+if(legacy){document.querySelector(".room-grid").style.gridTemplateRows="repeat(2,1fr)";for(let i=7;i<=9;i++)$("rz"+i).remove();$("rz4").classList.add("has-node");$("rz6").classList.add("has-node");$("gridValue").textContent="6-Zone";$("gridMeta").textContent="P1 P2 P3 / P4 P5 P6";$("replayBadge").textContent="DB 기록 재생";$("timeColumn").textContent="측정 시각";document.querySelector(".subtitle").textContent="NOISE-RADAR / 150cm × 100cm / NOISE MONITORING";$("gridSwitch").href="?grid=9";$("gridSwitch").textContent="발표 영상 9구역 기록";}
 function timestamp(v){const n=Number(v);return Number.isFinite(n)&&n>0?(n<1e12?n*1000:n):null}
 function normalize(v,key){if(!v||typeof v!=="object")return null;const zone=Number(v.zone),ts=timestamp(v.timestamp),sound=String(v.sound||v.noise||v.noiseType||"").trim();if(!Number.isInteger(zone)||zone<1||zone>6||!ts||!sound)return null;const raw=v.confidence??v.accuracy;const conf=raw==null||raw===""?null:Number(raw);return {key,zone,ts,sound,confidence:conf!==null&&Number.isFinite(conf)?conf:null,label:String(v.class_id||v.label||"—")}}
-const fmt=ts=>new Date(ts).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false});
-function clear(){for(let i=1;i<=zoneCount;i++)$("rz"+i).classList.remove("active");$("resultBox").classList.add("standby");$("statusTag").textContent="STANDBY";$("resZone").textContent="대기중";$("resSound").textContent="대기중";$("resAcc").textContent="—";$("resClass").textContent="STANDBY";$("debugBox").lastElementChild.textContent="기록 선택 대기"}
+const formatter=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});const fmt=ts=>{const p=Object.fromEntries(formatter.formatToParts(new Date(ts)).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day+" "+p.hour+":"+p.minute+":"+p.second};function clock(){$("clock").textContent=fmt(Date.now())}clock();setInterval(clock,1000);
+function clear(){$("sensorReadings").style.display="none";for(let i=1;i<=zoneCount;i++)$("rz"+i).classList.remove("active");$("resultBox").classList.add("standby");$("statusTag").textContent="STANDBY";$("resZone").textContent="대기중";$("resSound").textContent="대기중";$("resAcc").textContent="—";$("resClass").textContent="STANDBY";$("debugBox").lastElementChild.textContent="기록 선택 대기"}
 function controls(){$("counter").textContent=cursor+" / "+records.length;$("play").disabled=loading||!records.length;$("next").disabled=loading||!records.length;$("play").textContent=timer===null?"재생":"일시 정지"}
 function stop(){if(timer!==null)clearInterval(timer);timer=null;controls()}
-function show(r){clear();$("rz"+r.zone).classList.add("active");$("resultBox").classList.remove("standby");$("statusTag").textContent="● RECORDED";$("resZone").textContent="P"+r.zone;$("resSound").textContent=r.sound;$("resAcc").textContent=r.confidence===null?"—":String(r.confidence);$("resClass").textContent=r.label;$("debugBox").lastElementChild.textContent=r.source||fmt(r.ts);const row=document.createElement("tr");for(const val of [r.source||fmt(r.ts),"P"+r.zone,r.sound+(r.confidence===null?"":" ("+r.confidence+"%)")]){const td=document.createElement("td");td.textContent=val;row.append(td)}$("logBody").prepend(row);while($("logBody").children.length>10)$("logBody").lastElementChild.remove()}
+function show(r){clear();$("rz"+r.zone).classList.add("active");$("resultBox").classList.remove("standby");$("statusTag").textContent="● RECORDED";$("resZone").textContent="P"+r.zone+(r.coords?" ["+r.coords.join(", ")+"]":"");if(r.db){const panel=$("sensorReadings");panel.replaceChildren();r.db.forEach((db,i)=>{const el=document.createElement("span");el.textContent="N"+(i+1)+" · "+db.toFixed(1)+" dB";panel.append(el)});panel.style.display="flex"}$("resSound").textContent=r.sound;$("resAcc").textContent=r.confidence===null?"미기록":String(r.confidence)+"%";$("resClass").textContent=r.label;$("debugBox").lastElementChild.textContent=r.source||fmt(r.ts);const row=document.createElement("tr");for(const val of [fmt(legacy?r.ts:Date.now()),"P"+r.zone,r.sound+(r.confidence===null?"":" ("+r.confidence+"%)")]){const td=document.createElement("td");td.textContent=val;row.append(td)}$("logBody").prepend(row);while($("logBody").children.length>10)$("logBody").lastElementChild.remove()}
 function next(){if(!records.length||loading)return;if(cursor>=records.length){stop();$("replayInfo").textContent="마지막 기록까지 재생했습니다.";return}show(records[cursor++]);controls();if(cursor===records.length){stop();$("replayInfo").textContent="마지막 기록까지 재생했습니다."}}
 function reset(){stop();cursor=0;$("logBody").replaceChildren();clear();controls();if(records.length)$("replayInfo").textContent=records.length+(legacy?"건의 저장 기록":"건의 영상 설명 기록")+" · 3초 간격 재생"}
 function toggle(){if(loading||!records.length)return;if(timer!==null){stop();return}if(cursor>=records.length)reset();timer=setInterval(next,3000);next();controls()}
