@@ -401,23 +401,23 @@
       .log-table th { font-size: 11.5px; padding: 10px 8px; }
       .log-table td { font-size: 13.5px; padding: 11px 8px; }
     }
-   .demo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} .demo-controls button,.demo-controls select,.demo-controls input,.demo-controls a{font:inherit;padding:8px 13px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-solid);color:var(--text);cursor:pointer;text-decoration:none}.demo-controls button:hover,.demo-controls a:hover{border-color:var(--accent)}.demo-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.demo-controls small{color:var(--muted)}.recording .demo-controls{display:none}.log-table td:first-child{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.room-grid{pointer-events:auto}.room-cell{cursor:pointer}.room-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}.recording .room-cell{cursor:none}.recording .room-panel{cursor:none} </style>
+   .demo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} .demo-controls button,.demo-controls select,.demo-controls input,.demo-controls a{font:inherit;padding:8px 13px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-solid);color:var(--text);cursor:pointer;text-decoration:none}.demo-controls button:hover,.demo-controls a:hover{border-color:var(--accent)}.demo-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.demo-controls small{color:var(--muted)}.recording .demo-controls{display:none}.log-table td:first-child{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.room-grid{pointer-events:auto}.room-cell{cursor:pointer}.room-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}.recording .room-cell{cursor:default}.recording .room-panel{cursor:default}.live-badge[role="status"]{position:relative;flex-shrink:0;white-space:normal!important;font-size:12px;letter-spacing:.2px} </style>
 </head>
 
-<body>
+<body class="recording">
   <div class="page">
     <header>
       <div class="brand">
         <div class="brand-mark"><span class="ring"></span></div>
         <div class="brand-text">
           <h1>AI 층간소음 진원지 레이더</h1>
-          <p class="subtitle">NOISE-RADAR / WEB MONITORING / 3×3 DEMONSTRATION</p>
+          <p class="subtitle">NOISE-RADAR / WEB MONITORING SYSTEM</p>
         </div>
       </div>
       <div class="header-right">
         <div class="stat-chip"><span class="label">Grid</span><span class="value">9-Zone</span></div>
         <div class="stat-chip"><span class="label">Sensors</span><span class="value">4 Node</span></div>
-        <div class="live-badge" role="status" style="white-space:nowrap">DEMO · 시연용 데이터</div>
+        <div class="live-badge" role="status" style="white-space:nowrap">DEMO · 시연 모드 (예시 데이터)</div>
       </div>
     </header>
 
@@ -452,7 +452,7 @@
             <span><span class="lg-dot node"></span>SENSOR NODE</span>
             <span><span class="lg-dot alert"></span>DETECTED ZONE</span>
           </div>
-          <div>DEMO · 3×3</div>
+          <div>GRID · 3×3</div>
         </div>
       </section>
 
@@ -472,7 +472,7 @@
               <div class="m-value" id="resSound">대기중</div>
             </div>
             <div class="metric">
-              <div class="m-label">🎯 모델 신뢰도 CONF. (예시)</div>
+              <div class="m-label">🎯 모델 신뢰도 CONF.</div>
               <div class="m-value" id="resAcc">0</div>
             </div>
             <div class="metric">
@@ -493,8 +493,8 @@ c@gmail.com
 
 또는 a@gmail.com, b@gmail.com"></textarea>
           <div class="email-actions">
-            <button onclick="saveEmails()">저장 (시연)</button>
-            <div id="emailStatus" class="email-status">시연 모드에서는 실제 이메일을 전송하지 않습니다.</div>
+            <button onclick="saveEmails()">저장</button>
+            <div id="emailStatus" class="email-status">이메일 전송 비활성화</div>
           </div>
         </div>
 
@@ -507,7 +507,7 @@ c@gmail.com
             <table class="log-table">
               <thead>
                 <tr>
-                  <th width="45%">시연 시각 (KST)</th>
+                  <th width="45%">시간 (KST)</th>
                   <th width="18%">위치</th>
                   <th width="37%">소음 종류</th>
                 </tr>
@@ -520,30 +520,30 @@ c@gmail.com
     </main>
 
     <div id="debugBox" class="debug-bottom">
-      <span class="debug-title">시연 데이터</span>
+      <span class="debug-title">수신 데이터</span>
       <span>대기 중</span>
     </div>
-<div class="demo-controls" aria-label="시연 조작부"><button id="autoBtn" aria-pressed="false">자동 시연 A</button><label for="soundSel">소음 유형</label><select id="soundSel"><option value="Violin">바이올린</option><option value="Hammer">망치</option><option value="Conversation">대화</option></select><label for="demoDate">시연 시작 시각 (KST)</label><input id="demoDate" type="datetime-local" value="2026-11-30T14:00:00" step="1"><label for="demoConf">예시 신뢰도 (%)</label><input id="demoConf" type="number" min="0" max="100" step="0.01" value="95.00" style="width:95px"><button id="applyBtn">설정 적용</button><button id="stopBtn">대기 Esc</button><button id="resetBtn">초기화</button><button id="hideBtn">촬영 모드 H</button><button id="fullBtn">전체화면 F</button><a href="/">실제 관제</a><small>1~9 구역 선택 · H 조작부 숨김/복귀</small></div>
+<div class="demo-controls" aria-label="시연 조작부"><button id="autoBtn" aria-pressed="false">자동 재생 Space</button><label for="soundSel">소음 유형</label><select id="soundSel"><option value="Violin">바이올린</option><option value="Hammer">망치</option><option value="Conversation">대화</option></select><label for="demoDate">시연 시작 시각 (KST)</label><input id="demoDate" type="datetime-local" value="2026-11-30T14:00:00" step="1"><label for="demoConf">예시 신뢰도 (%)</label><input id="demoConf" type="number" min="0" max="100" step="0.01" value="95.00" style="width:95px"><button id="applyBtn">설정 적용</button><button id="stopBtn">대기 Esc</button><button id="resetBtn">초기화</button><button id="hideBtn">촬영 모드 H</button><button id="fullBtn">전체화면 F</button><a href="/">실제 관제</a><small>Space 자동 재생 · 1~9 구역 선택 · H 조작부 숨김/복귀</small></div>
   </div>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const labels={Violin:"바이올린",Hammer:"망치",Conversation:"대화"};
-const sequence=[[4,"Violin"],[5,"Violin"]];
+const sequence=Array.from({length:9},(_,i)=>[i+1,"Violin"]);
 let timer=null,hold=null,step=0,base=Date.parse("2026-11-30T14:00:00+09:00"),eventIndex=0,confidence=95;
 const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 function apply(){const s=$("demoDate").value,c=Number($("demoConf").value),t=Date.parse(s+"+09:00");if(!s||!Number.isFinite(t)||$("demoConf").value===""||!Number.isFinite(c)||c<0||c>100){$("demoConf").reportValidity();return false}base=t;confidence=c;reset();return true}
 function standby(){clearTimeout(hold);hold=null;for(let i=1;i<=9;i++)$("rz"+i).classList.remove("active");$("resultBox").classList.add("standby");$("statusTag").textContent="STANDBY";$("resZone").textContent="대기중";$("resSound").textContent="대기중";$("resAcc").textContent="—";$("resClass").textContent="STANDBY";$("debugBox").lastElementChild.textContent="대기 중";}
 function detect(zone,sound){if(!Number.isInteger(zone)||zone<1||zone>9||!Object.hasOwn(labels,sound))return;clearTimeout(hold);for(let i=1;i<=9;i++)$("rz"+i).classList.toggle("active",i===zone);$("resultBox").classList.remove("standby");$("statusTag").textContent="● DETECTED";$("resZone").textContent="P"+zone;$("resSound").textContent=labels[sound];$("resAcc").textContent=confidence.toFixed(2)+"%";$("resClass").textContent=sound.toUpperCase();const now=fmt.format(new Date(base+eventIndex++*4500));const tr=document.createElement("tr");for(const val of [now,"P"+zone,labels[sound]+" ("+confidence.toFixed(2)+"%)"]){const td=document.createElement("td");td.textContent=val;tr.append(td)}$("logBody").prepend(tr);while($("logBody").children.length>10)$("logBody").lastElementChild.remove();$("debugBox").lastElementChild.textContent=JSON.stringify({source:"demo",zone,sound:labels[sound],class_id:sound,time:now,example_confidence:confidence});hold=setTimeout(standby,3600)}
-function stop(){if(timer!==null)clearInterval(timer);timer=null;$("autoBtn").setAttribute("aria-pressed","false");$("autoBtn").textContent="자동 시연 A";standby()}
-function auto(){if(timer!==null){stop();return}const next=()=>{const [z,s]=sequence[step++%sequence.length];$("soundSel").value=s;detect(z,s)};next();timer=setInterval(next,4500);$("autoBtn").setAttribute("aria-pressed","true");$("autoBtn").textContent="자동 시연 중지 A"}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("autoBtn").setAttribute("aria-pressed","false");$("autoBtn").textContent="자동 재생 Space";standby()}
+function auto(){if(timer!==null){stop();return}reset();const next=()=>{if(step>=sequence.length){stop();return}const [z,s]=sequence[step++];$("soundSel").value=s;detect(z,s)};timer=setInterval(next,4500);$("autoBtn").setAttribute("aria-pressed","true");$("autoBtn").textContent="일시 정지 Space";next()}
 function reset(){stop();step=0;eventIndex=0;$("logBody").replaceChildren()}
 function hide(){document.body.classList.toggle("recording")}
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}}
-function saveEmails(){$("emailStatus").textContent="시연 모드: 실제 저장 또는 이메일 전송 없음"}
+function saveEmails(){$("emailStatus").textContent="이메일 전송 비활성화"}
 for(let i=1;i<=9;i++){const el=$("rz"+i);el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","P"+i+" 시연");el.onclick=()=>{stop();detect(i,$("soundSel").value)};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}}}
 $("applyBtn").onclick=apply;$("autoBtn").onclick=auto;$("stopBtn").onclick=stop;$("resetBtn").onclick=reset;$("hideBtn").onclick=hide;$("fullBtn").onclick=full;
-document.addEventListener("keydown",e=>{if(e.repeat||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key.toLowerCase();if(/^[1-9]$/.test(k)){stop();detect(Number(k),$("soundSel").value)}else if(k==="a")auto();else if(k==="h")hide();else if(k==="f")full();else if(k==="escape")stop()});
+document.addEventListener("keydown",e=>{if(e.repeat||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key.toLowerCase();if(/^[1-9]$/.test(k)){stop();detect(Number(k),$("soundSel").value)}else if(k==="a"||e.code==="Space"){e.preventDefault();auto()}else if(k==="h")hide();else if(k==="f")full();else if(k==="escape")stop()});
 standby();
 </script></body></html>
